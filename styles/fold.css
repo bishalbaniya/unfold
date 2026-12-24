@@ -1,0 +1,34 @@
+.fold-leaf[data-edge=right]{--out:right}
+.fold-leaf[data-edge=left]{--out:left}
+.fold-leaf[data-edge=top]{--out:top}
+.fold-leaf[data-edge=bottom]{--out:bottom}
+
+.fold-cast,.fold-shadow,.fold-light,.fold-corner{pointer-events:none}
+.fold-shadow,.fold-light{position:absolute;inset:0}
+.fold-shadow{
+  background:linear-gradient(to right,#271b1266,#271b1233);
+  box-shadow:0 0 26px 10px #281b1240;
+}
+.fold-leaf>.paper{
+  background-image:linear-gradient(to var(--out),#36251545,#fff9 2px,#49372218 4px,transparent 6%,transparent 97%,#fff6 99.7%,#56422a33);
+  box-shadow:inset 0 1px #fff9,0 1px #bcb7aa,0 2px #918b7e,2px 4px 5px #38251018;
+}
+.fold-leaf>.verso{
+  transform:translateZ(-1.4px) rotateY(180deg);
+  background-image:repeating-linear-gradient(113deg,#fff2 0,transparent 1px 4px),linear-gradient(145deg,#fff6,#77654824);
+}
+.fold-leaf>.verso:after{opacity:.46}
+.fold-light{
+  background:linear-gradient(to var(--out),#23190eaa,#56432e55 23%,#fff9 67%,#49362155);
+}
+.fold-corner{
+  position:absolute;bottom:0;right:0;width:18px;aspect-ratio:1;
+  background:linear-gradient(135deg,transparent 40%,#43341e44 49%,#fffdf5 51%,#c5bead 76%,#eeeae0);
+}
+.fold-leaf[data-edge=left] .fold-corner{left:0;transform:scaleX(-1)}
+.fold-leaf[data-edge=top] .fold-corner{top:0;transform:scaleY(-1)}
+
+@media (prefers-reduced-motion:reduce){
+  .fold-leaf.hinge,.fold-cast.cast{transform:none!important}
+  .fold-shadow,.fold-light{display:none}
+}

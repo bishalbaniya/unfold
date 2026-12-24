@@ -1,0 +1,33 @@
+.edition{display:none}
+@page{size:A4 portrait;margin:16mm}
+@media print{
+  body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .publication{display:none}
+  .edition{display:block;font:10.5pt/1.45 'Inter Variable',sans-serif;letter-spacing:-.015em}
+  .edition section+section{break-before:page}
+  .edition header{display:flex;justify-content:space-between;align-items:center;border-bottom:1pt solid;padding-bottom:3mm;margin-bottom:7mm;font:9pt var(--mono);text-transform:uppercase}
+  .edition header b{font:700 16pt var(--display);letter-spacing:-.055em}
+  .edition h2,.edition h3,.edition h4{font:700 48pt/.9 var(--display);letter-spacing:-.065em;margin:0 0 5mm}
+  .edition .print-intro{display:flex;align-items:center;justify-content:space-between}
+  .print-intro h2{font-size:70pt;text-transform:uppercase}
+  .edition .crane{position:static;width:70mm;height:50mm}
+  .edition h2 span,.edition small{color:#bc2b18}
+  .edition h3{font-size:24pt;margin:9mm 0 4mm;border-top:1pt solid;padding-top:4mm}
+  .edition h4{font-size:15pt;letter-spacing:-.035em;margin-bottom:2mm;line-height:1.1}
+  .edition .lead{font-size:13pt;max-width:158mm}
+  .edition small{font:8pt var(--mono);display:block;margin-top:2mm}
+  .edition .job,.print-project{display:grid;grid-template-columns:35% 1fr;gap:7mm;break-inside:avoid;margin:6mm 0}
+  .edition .job p,.print-project p{margin-top:1.5mm;font-size:10pt}
+  .edition dl>div{display:grid;grid-template-columns:32mm 1fr;margin:1mm 0}
+  .edition dt{font-weight:bold}
+  .print-project{border-top:.5pt solid #888;padding-top:5mm}
+  .edition .plate{width:100%}
+  .print-notes{display:grid;grid-template-columns:1fr 1fr;gap:6mm 9mm;font-size:9.5pt}
+  .print-notes>div,.print-diagram{break-inside:avoid}
+  .print-diagram{display:grid;grid-template-columns:52mm 1fr;gap:5mm;border-top:.5pt solid #888;margin-top:5mm;padding-top:4mm}
+  .print-diagram figcaption{font-size:9pt;margin-top:1mm}
+  .print-diagram small{overflow-wrap:anywhere}
+  .edition .addresses{margin-top:3mm;padding:2mm 0}
+  .edition .addresses svg{display:none}
+  .edition a:not([href^='mailto']):after{content:attr(href);font-weight:400}
+}

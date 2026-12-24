@@ -1,0 +1,53 @@
+.anchor .paper, .anchor .edges:not(:empty) {
+  --paper: #f3efe5;
+}
+
+.anchor .paper::after {
+  background-size: 132px;
+  opacity: .23;
+}
+
+.cover.folded-cover {
+  background:
+    linear-gradient(180deg, transparent 58%, #7660440a 68%, #54462f1c 69.95%, #fffefa85 70.15%, transparent 77%),
+    linear-gradient(115deg, #fffef949, transparent 51%, #8f785315);
+}
+
+.folded-cover.cover h1 {
+  letter-spacing: -.052em;
+  line-height: .81;
+  -webkit-text-stroke: .018em;
+  color: #181715;
+}
+
+.folded-cover.cover h1 span {
+  margin-left: .055em;
+  -webkit-text-stroke: 0;
+}
+
+.folded-cover.cover .crease {
+  background: #64563d52;
+  box-shadow: 0 1px #fffefaad, 0 -2px 5px #624f351c;
+}
+
+.folded-cover.cover .crane {
+  inset: 56% 8.6% 11.15%;
+  background-image: url('/vermilion-flight.svg');
+  pointer-events: none;
+}
+
+.folded-cover.cover .dog-ear {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(135deg, #fffef9 3%, #eae6da 28%, #beb8a9 49%, #726955 50%, #c3beaf 54%, #e3dfd5 84%);
+  box-shadow: inset 1px 1px #fffefa;
+}
+
+.folded-cover::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 9%;
+  aspect-ratio: 1;
+  box-shadow: -3px -3px 8px #39260824;
+  pointer-events: none;
+}
