@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 248">
+  <defs>
+    <linearGradient id="sun" x2=".35" y2="1">
+      <stop stop-color="#ff9770"/><stop offset=".44" stop-color="#ff522d"/><stop offset="1" stop-color="#c51b0c"/>
+    </linearGradient>
+    <linearGradient id="valley" x2=".75" y2=".45">
+      <stop stop-color="#e32e12"/><stop offset=".64" stop-color="#a00f08"/><stop offset="1" stop-color="#550708"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="1" y1="0" x2=".25" y2="1">
+      <stop stop-color="#ff8055"/><stop offset=".58" stop-color="#f93816"/><stop offset="1" stop-color="#900904"/>
+    </linearGradient>
+    <linearGradient id="wing" gradientUnits="userSpaceOnUse" x1="160" y1="125" x2="211" y2="209">
+      <stop stop-color="#ff9261"/><stop offset=".45" stop-color="#ff4925"/><stop offset=".86" stop-color="#df200e"/><stop offset="1" stop-color="#ab1008"/>
+    </linearGradient>
+    <filter id="air" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="ground" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="4.5"/></filter>
+  </defs>
+  <g fill="#441709">
+    <path filter="url(#air)" opacity=".29" d="M46 149 249 163 406 118 289 189 216 209 96 224 172 185Z"/>
+    <path filter="url(#ground)" opacity=".35" d="M102 221 191 192 278 181 230 201Z"/>
+  </g>
+  <!-- Raised wing and its folded return -->
+  <path fill="url(#ridge)" d="M169 144 326 4 281 125 234 172Z"/>
+  <path fill="url(#sun)" d="M169 144 326 4 225 143Z"/>
+  <path fill="url(#valley)" d="M225 143 326 4 250 141Z"/>
+  <path fill="#710806" d="M183 131 246 108 268 150 224 174Z"/>
+  <!-- Tail -->
+  <path fill="url(#ridge)" d="M226 150 446 57 282 166 227 187Z"/>
+  <path fill="url(#sun)" d="M226 150 446 57 269 148Z"/>
+  <path fill="url(#valley)" d="M246 161 446 57 285 151Z"/>
+  <!-- Reverse-folded neck and beak -->
+  <path fill="url(#sun)" d="M13 115 78 51 102 57 221 146 170 164 84 76Z"/>
+  <path fill="url(#valley)" d="M13 115 90 62 84 76Z"/>
+  <path fill="url(#ridge)" d="M78 51 102 57 221 146 183 136Z"/>
+  <path fill="url(#valley)" d="M84 76 90 62 183 136 182 177Z"/>
+  <path fill="#780b08" d="M153 124 226 107 295 144 252 186 194 198Z"/>
+  <path fill="url(#sun)" d="M153 124 226 107 205 155Z"/>
+  <path fill="url(#ridge)" d="M226 107 295 144 205 155Z"/>
+  <path fill="#520605" d="M163 138 295 144 212 185Z"/>
+  <path fill="url(#ridge)" d="M295 144 252 186 194 198Z"/>
+  <!-- Broad near wing -->
+  <path fill="url(#valley)" d="M94 221 163 137 295 144 202 194Z"/>
+  <path fill="url(#wing)" d="M94 221 163 137 295 144Z"/>
+  <path fill="url(#sun)" d="M94 221 163 137 199 139Z"/>
+  <path fill="none" stroke="#ffbc91" stroke-width=".8" opacity=".78" d="M94 221 199 139M163 137 295 144M226 107 295 144 446 57M191 124 326 4M13 115 78 51 102 57"/>
+</svg>

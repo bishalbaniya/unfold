@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 290" fill="none">
+ <defs>
+  <linearGradient id="wing" x1="0" y1="0" x2=".83" y2="1">
+   <stop stop-color="#ff5333"/><stop offset=".49" stop-color="#f53919"/><stop offset=".94" stop-color="#c3200a"/>
+  </linearGradient>
+  <linearGradient id="inner" x1=".8" y1=".2" x2=".2" y2=".8">
+   <stop stop-color="#fa3716"/><stop offset=".74" stop-color="#ba1b08"/><stop offset="1" stop-color="#7d1206"/>
+  </linearGradient>
+  <linearGradient id="outer" x1=".15" y1="1" x2=".64" y2=".2">
+   <stop stop-color="#b91e09"/><stop offset=".6" stop-color="#f93818"/><stop offset="1" stop-color="#ff5b3c"/>
+  </linearGradient>
+  <filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".66" numOctaves="4" result="tex"/><feColorMatrix in="tex" type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="multiply"/></filter>
+ </defs>
+ <g filter="url(#blur)" fill="#46200c">
+  <path opacity=".23" d="m80 139 134 110 184-82-166 104z"/>
+  <path opacity=".33" d="m149 219 164 37-88 6z"/>
+  <path opacity=".32" d="m201 247 81 12-63-2z"/>
+ </g>
+ <g filter="url(#paper)" stroke-linejoin="round">
+  <!-- raised far wing -->
+  <path fill="url(#wing)" d="m103 10 169 154-52 88-63-67z"/>
+  <path fill="#ff7145" d="m103 10 105 160 12 82-50-72z"/>
+  <path fill="url(#inner)" d="m103 10 105 160 12 82-8-88z"/>
+  <path fill="#a71909" d="m155 155 65 97-38-13z"/>
+  <!-- tail -->
+  <path fill="url(#outer)" d="m226 206 220-115-172 149-54 12z"/>
+  <path fill="url(#inner)" d="m446 91-199 133 27 16z"/>
+  <path fill="#a91c09" d="m446 91-172 149-8-3z"/>
+  <!-- neck and beak -->
+  <path fill="url(#wing)" d="m17 160 56-67 39 12 108 147-52-29-91-94z"/>
+  <path fill="#ff6541" d="m73 93 39 12 108 147z"/>
+  <path fill="#ba1a06" d="m73 93 147 159-143-123z"/>
+  <path fill="#ff5938" d="m17 160 56-67 4 36z"/>
+  <path fill="#a91607" d="m17 160 60-31 4-16z"/>
+  <path fill="#7b1005" d="m77 129 4-16 22 38z"/>
+  <!-- keel -->
+  <path fill="#921707" d="m142 172 66-15 65 18-53 77z"/>
+  <path fill="#ed3013" d="m142 172 66-15 12 95z"/>
+  <path fill="#ff6a41" d="m142 172 78 80-52-29z"/>
+  <path fill="#ff5430" d="m208 157 21-14 44 32z"/>
+  <!-- near wing -->
+  <path fill="url(#wing)" d="m177 194 230-176-125 193-62 41z"/>
+  <path fill="url(#outer)" d="m177 194 230-176-155 168-32 66z"/>
+  <path fill="url(#inner)" d="m407 18-155 168-32 66 62-41z"/>
+  <path fill="#ff6744" d="m177 194 75-8-32 66z"/>
+  <path fill="url(#wing)" d="m177 194 75-8-31 63z"/>
+  <path stroke="#ff9a79" stroke-opacity=".62" stroke-width=".8" d="m398 28-146 158-73 8m73-8-32 65M107 18l90 136"/>
+ </g>
+</svg>

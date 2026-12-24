@@ -1,0 +1,5 @@
+unfold.wav and fold.wav are adapted from "Book Pages" (Flipping Through Book.wav)
+by spookymodem, 2014. https://opengameart.org/content/book-pages
+Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+Changes: excerpted, mixed to mono, faded and peak-normalized.
