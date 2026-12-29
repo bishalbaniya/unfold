@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
-import {ids,panels} from '../data/geometry';
+import {projects} from '../data/projects';
+import {href,ids,panels} from '../data/geometry';
 
 const origin = process.env.TEST_URL || 'http://localhost:3000';
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'});
@@ -14,19 +15,49 @@ const press=(key:string)=>page.keyboard.press(key);
 const button=(name:string)=>page.getByRole('button',{name,exact:true});
 const idle=(id:string)=>select(`#${id}:not([inert]) .sheet:not([inert])`).waitFor();
 const folded=()=>page.waitForFunction(()=>document.querySelectorAll('.sheet:not([hidden])').length===1);
-const waitForPrint=()=>select('.take').waitFor();
+const waitForAllSheets=()=>page.waitForFunction(count=>document.querySelectorAll('.sheet.flat').length===count,ids.length);
 
 async function checkSheets(vertical=false){
   const sheets=await select('.leaf').evaluateAll((nodes,vertical)=>nodes.map(n=>{
     const {x,y,width,height}=n.getBoundingClientRect();
     const copy=n.querySelector('.copy');
-    const footer=n.querySelector('.footline')!;
     return {id:n.id,x,y,width,height,visible:n.querySelector('.paper')!.checkVisibility(),
-      flat:!n.querySelector('.hinge')||n.querySelector<HTMLElement>('.hinge')!.style.transform.includes('(0deg)'),
-      fits:(!vertical||n.scrollWidth<=n.clientWidth+1)&&(!copy||!footer||copy.getBoundingClientRect().bottom<=footer.getBoundingClientRect().top+1)};
+      flat:!n.querySelector('.hinge')||n.querySelector<HTMLElement>('.hinge')!.closest('.flat'),
+      fits:(!vertical||n.scrollWidth<=n.clientWidth+1)&&(!copy||copy.getBoundingClientRect().bottom<=n.querySelector('.paper')!.getBoundingClientRect().bottom+1)};
   }),vertical);
-  assert.equal(sheets.length,28);
+  assert.equal(sheets.length,ids.length);
   const frame=page.viewportSize()!;
+  if(!vertical){
+    const sheet=(id:string)=>sheets.find(s=>s.id===id)!;
+    const work=sheet('work');
+    let above=work;
+    for(const id of ['more','bloom','literary','unfold']){
+      const current=sheet(id);
+      assert(Math.abs(current.y-above.y-above.height)<1,`Vertical gap: ${id}`);
+      assert(Math.abs(current.x+current.width/2-above.x-above.width/2)<1,`Misaligned: ${id}`);
+      above=current;
+      assert(Math.abs(sheet(id).width-work.width*.85)<1);
+      assert(Math.abs(sheet(id).height-work.height*.85)<1);
+    }
+    for(const id of ['experience','contributions','backend','interfaces','systems']){
+      assert.equal(panels[id].scale,.9,id);
+    }
+    assert.equal(panels.about.scale,1);
+    assert.equal(panels.skills.scale,1);
+    const contributions=sheet('contributions');
+    for(const id of ['marketplace','health','grievances','finance']){
+      assert(Math.abs(sheet(id).width-contributions.width*.95)<1,`Contribution width: ${id}`);
+      assert(Math.abs(sheet(id).height-contributions.height*.95)<1,`Contribution height: ${id}`);
+    }
+    assert(sheet('finance').x<sheet('grievances').x);
+    assert(sheet('health').x>sheet('marketplace').x);
+    assert(sheet('experience').x<sheet('about').x);
+    for(const id of ['baresto','barepad','cinematography']){
+      assert(Math.abs(sheet(id).width-work.width*.95)<1,id);
+      assert(Math.abs(sheet(id).height-work.height*.95)<1,id);
+    }
+    assert(sheet('cinematography').x>sheet('barepad').x);
+  }
   for(const [i,s] of sheets.entries()){
     assert(s.flat&&s.visible&&s.fits&&s.width>0&&s.height>0,JSON.stringify(s));
     assert(s.x>=-1&&s.x+s.width<=frame.width+1,`Horizontal overflow: ${s.id}`);
@@ -43,7 +74,15 @@ async function checkSheets(vertical=false){
         const dx=Math.min(other.x+other.width,s.x+s.width)-Math.max(other.x,s.x);
         const dy=Math.min(other.y+other.height,s.y+s.height)-Math.max(other.y,s.y);
         assert(Math.min(dx,dy)<1,`Collision ${s.id}/${other.id}`);
-        if(parent===other.id)assert(Math.abs(Math.min(dx,dy))<1&&Math.max(dx,dy)>1,`Hinge ${s.id}`);
+        if(parent===other.id){
+          const horizontal=['left','right'].includes(panels[ids[i]].direction);
+          assert(Math.abs(horizontal?dx:dy)<1,`Hinge gap ${s.id}`);
+          const span=horizontal?s.height:s.width;
+          assert(Math.abs((horizontal?dy:dx)-span)<1,`Partial hinge ${s.id}`);
+          const offset=horizontal?s.y-other.y:s.x-other.x;
+          const parentSpan=horizontal?other.height:other.width;
+          assert(Math.abs(offset+(span-parentSpan)/2)<1,`Off-center hinge ${s.id}`);
+        }
       }
     }
   }
@@ -64,6 +103,15 @@ try{
   await page.waitForTimeout(600);
   const capture=async(name:string)=>{if(process.env.CAPTURE)await page.screenshot({path:`/tmp/kilo/${name}.jpg`})};
   await capture('cover');
+  assert.equal(await button('View projects').count(),0);
+  assert(await button('Unfold Projects').isVisible());
+  await page.evaluate(()=>{window.print=()=>{document.documentElement.dataset.printRequested='true'}});
+  await button('Take a Copy').click();
+  assert.equal(await page.locator('html').getAttribute('data-print-requested'),'true');
+  await folded();
+  const pdf=await page.pdf({preferCSSPageSize:true});
+  assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,3,'A4 edition');
+
   await page.mouse.move(140,200);
   const box=async()=>(await select('#cover').boundingBox())!;
   const centered=await box();
@@ -96,19 +144,52 @@ try{
   assert((await box()).width>centered.width,'Pinch zoom');
   await button('Reset zoom').click();
   await page.waitForTimeout(800);
-  const edge=(await button('Unfold Selected work').boundingBox())!;
+  const checkLevel=async(id:string,expected:number)=>{
+    await idle(id);
+    await page.waitForTimeout(560);
+    const rect=(await select('#'+id).boundingBox())!;
+    assert(Math.abs(rect.x+rect.width/2-720)<1 && Math.abs(rect.y+rect.height/2-450)<1,'Center '+id);
+    assert(Math.abs((await box()).width-expected)<1,'Zoom changed on '+id);
+  };
+  await button('Zoom in').click();
+  await press('ArrowRight');
+  await checkLevel('work',centered.width*1.2);
+  await press('ArrowLeft');
+  await checkLevel('cover',centered.width*1.2);
+  await select('#cover h1').click();
+  await checkLevel('cover',centered.width);
+  await button('Zoom out').click();
+  await page.waitForTimeout(320);
+  await button('Unfold Skills').click();
+  await checkLevel('skills',centered.width/1.2);
+  await press('ArrowRight');
+  await checkLevel('cover',centered.width/1.2);
+  await button('Overview').click();
+  await page.waitForTimeout(750);
+  const overviewWidth=(await box()).width;
+  await press('ArrowDown');
+  await checkLevel('contact',overviewWidth);
+  await select('#contact h2').click();
+  await checkLevel('contact',centered.width);
+  await press('r');await folded();
+  await checkLevel('cover',centered.width);
+  console.log('Passed arrow navigation at custom zoom, Overview and click-to-reset');
+  const edge=(await button('Unfold Projects').boundingBox())!;
   await page.mouse.move(edge.x+40,edge.y+15);await page.mouse.down();
   await page.mouse.move(edge.x+206,edge.y+15,{steps:12});await page.mouse.up();
   await idle('work');await press('r');await folded();
   await button('Overview').click();
-  await page.waitForFunction(()=>document.querySelectorAll('.target.ghost').length===27);
+  await page.waitForFunction(count=>document.querySelectorAll('.target.ghost').length===count,ids.length-1);
   await button('Focus Skills').click();
   await idle('skills');
   const plays=()=>page.evaluate(()=>Number(document.documentElement.dataset.plays||0));
   assert(await plays()>=2,'Expected multiple hinge sound cues');
   await button('Paper sounds').click();
   const muted=await plays();
+  const hinge=await box();
   await press('Escape');
+  await page.waitForTimeout(180);
+  assert(Math.abs((await box()).x-hinge.x)<1,'Left hinge moved before fold completed');
   assert(await select('#skills[inert] .sheet').isVisible(),'Exit should be painted but not interactive');
   await folded();
   assert.equal(await plays(),muted);
@@ -117,32 +198,33 @@ try{
   await button('Unfold About').focus();
   await press('Enter');
   await idle('about');
-  await press('ArrowUp');
-  await idle('experience');
   await page.goBack();
-  await select('#experience').waitFor({state:'hidden'});
+  await folded();
   await page.goForward();
-  await idle('experience');
-  await press('Backspace');
-  await select('#experience').waitFor({state:'hidden'});
   await idle('about');
-  assert.equal(new URL(page.url()).pathname,'/about');
+  assert.equal(new URL(page.url()).pathname,href('about'));
   await press('r');
   await folded();
   await press('ArrowDown');
   await idle('contact');
   await button('Fold Contact').click();
   await folded();
-  console.log('Passed individual folds, nested history, inert exits and keyboard navigation');
+  console.log('Passed individual folds, history, inert exits and keyboard navigation');
 
-  await button('Unfold Selected work').click();
+  await button('Unfold Projects').click();
   await page.waitForTimeout(245);await capture('turn');
   await idle('work');
-  await select('#work a[href="/barepad"]').click();
-  await idle('barepad');
-  await press('ArrowDown');
-  await idle('gestures');
-  assert.equal(await select('.leaf:visible').count(),6);
+  await select('#work .archive-link').click();
+  await idle('more');
+  assert.equal(await select('.project-row:visible').count(),Math.min(6,projects.length));
+  await select('#more .project-row').first().click();
+  await idle('bloom');
+  await button('Fold Bloom by Bitisha').click();
+  assert.equal(new URL(page.url()).pathname,href('more'));
+  assert(await select('#bloom[inert] .sheet').isVisible(),'Bloom is still folding');
+  assert.equal(await select('#more .edge[aria-controls="bloom"]').count(),0,'Arrow must wait for the fold');
+  await button('Unfold Bloom by Bitisha').waitFor();
+  assert(await select('#bloom .sheet').isHidden(),'Arrow returns once the sheet is tucked away');
   await press('r');
   await folded();
   for(let i=0;i<3;i++){
@@ -151,13 +233,11 @@ try{
     await button('Fold All').click();
   }
   await button('Unfold All').click();
-  await waitForPrint();
+  await waitForAllSheets();
   await capture('map');
-  const pdf=await page.pdf({preferCSSPageSize:true});
-  assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,4,'A4 edition');
   await checkSheets();
-  await button('Focus Case review').click();
-  await idle('workflow');
+  await button('Focus Projects').click();
+  await idle('work');
   await button('Overview').click();
   await page.waitForTimeout(1000);
   await checkSheets();
@@ -168,28 +248,30 @@ try{
 
   await page.setViewportSize({width:768,height:1024});
   await button('Unfold All').click();
-  await waitForPrint();
+  await waitForAllSheets();
   await checkSheets();
   await button('Fold All').click();
   await folded();
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(250);await capture('mobile');
+  assert(await button('Take a Copy').isVisible());
   await button('Unfold About').tap();
   await idle('about');
-  await button('Unfold Experience').tap();
-  await idle('experience');
+  await button('Unfold Skills').tap();
+  await idle('skills');
   await button('Unfold All').tap();
-  await waitForPrint();
+  await waitForAllSheets();
   await checkSheets(true);
   await page.setViewportSize({width:320,height:640});
   await checkSheets(true);
   await button('Fold All').tap();
   await folded();
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto(origin+'/workflow');
-  await idle('workflow');
+  await page.goto(origin+'/unfold');
+  await idle('unfold');
+  assert.equal(new URL(page.url()).pathname,href('unfold'));
   await button('Unfold All').tap();
-  await waitForPrint();
+  await waitForAllSheets();
   await checkSheets(true);
   await button('Fold All').tap();
   await folded();
