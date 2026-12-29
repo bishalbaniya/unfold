@@ -1,5 +1,5 @@
-import {animate,useMotionValue,useMotionValueEvent} from 'motion/react';
-import {useLayoutEffect,useRef,useState} from 'react';
+import {animate,useMotionValue,useTransform} from 'motion/react';
+import {useLayoutEffect,useRef} from 'react';
 import {bounds as extent,height,ids,panels,type Id} from '@/data/geometry';
 import type {Publication} from './usePublication';
 
@@ -13,7 +13,7 @@ function bounds(sheets:Id[]){
 
 function constrain(a:number,b:number,z:number,sheets:Id[],from?:Point){
   const box=bounds(sheets);
-  z=clamp(z,Math.min(box.fit,.48),2.2);
+  // Zoom bounds are applied by zoom(). Panning must never change scale.
   function axis(v:number,start:number,end:number,size:number,current?:number){
     const center=-(start+end)*z/2;
     const limit=Math.max(0,((end-start)*z-size)/2)+size*.42;
@@ -44,94 +44,95 @@ function constrain(a:number,b:number,z:number,sheets:Id[],from?:Point){
 export function useViewport({plan,mobile,reduced,ready,settled,progress,drag}:Publication){
   const desk=useRef<HTMLElement>(null);
   const x=useMotionValue(0),y=useMotionValue(0),scale=useMotionValue(1);
-  const base=useRef(1);
-  const [percent,setPercent]=useState(100);
-  useMotionValueEvent(scale,'change',v=>setPercent(Math.round(100*v/base.current)));
+  const base=useMotionValue(1);
+  // Keep the requested level even when an arrow interrupts a zoom animation.
+  const targetScale=useRef(1);
+  const percent=useTransform(()=>Math.round(100*scale.get()/base.get())+'%');
   const pointers=useRef(new Map<number,Point>());
 
   const flight=useRef<{stop():void}|null>(null);
-  const manual=useRef<typeof plan|null>(null);
   const wheelTarget=useRef<Point|null>(null);
   function visible(){
     return ids.filter(id=>plan.overview||id===drag||progress[id].get()>0||
       (plan.open.includes(id)&&settled.includes(panels[id].parent!)));
   }
-  function move(a:number,b:number,z:number,time=0){
+  function move(a:number,b:number,z:number,time=0,navigating=false){
     flight.current?.stop();
+    targetScale.current=z;
     wheelTarget.current=null;
     const from=[x.get(),y.get(),scale.get()];
     const update=(t:number)=>{
-      const pos=constrain(from[0]+(a-from[0])*t,from[1]+(b-from[1])*t,from[2]+(z-from[2])*t,visible());
+      const px=from[0]+(a-from[0])*t,py=from[1]+(b-from[1])*t;
+      const level=from[2]+(z-from[2])*t;
+      // A navigation target is already valid. Re-clamping it while pages
+      // appear or disappear would move the camera in discontinuous steps.
+      const pos=navigating?{x:px,y:py,z:level}:constrain(px,py,level,visible());
       x.set(pos.x);y.set(pos.y);scale.set(pos.z);
     };
     if(!time||reduced)update(1);
     else flight.current=animate(0,1,{duration:time,ease:[.2,.45,.19,1],onUpdate:update,onComplete:()=>{wheelTarget.current=null}});
   }
   function pan(dx:number,dy:number,wheel=false){
-    manual.current=plan;
     const start=wheel&&wheelTarget.current||{x:x.get(),y:y.get()};
     const to=constrain(start.x+dx,start.y+dy,scale.get(),visible(),start);
     move(to.x,to.y,to.z,wheel?.13:0);
     if(wheel&&!reduced)wheelTarget.current=to;
   }
   function zoom(factor:number,point={x:0,y:0},smooth=true){
-    manual.current=plan;
-    const z=clamp(scale.get()*factor,Math.min(bounds(visible()).fit,.48),2.2),r=z/scale.get();
+    const z=clamp(targetScale.current*factor,Math.min(bounds(visible()).fit,.48,targetScale.current),2.2),r=z/scale.get();
     move(point.x+(x.get()-point.x)*r,point.y+(y.get()-point.y)*r,z,smooth?.24:0);
   }
-  const path=panels[plan.focus].path;
-  const next=path.find(id=>!settled.includes(id));
-  // Follow a long chain one hinge at a time instead of panning to empty space.
+  // Follow each hinge on the way to a nested case study.
+  const next=panels[plan.focus].path.find(id=>!settled.includes(id));
   const focus=plan.overview?plan.focus:next??plan.focus;
-  const returning=plan.open.length===1&&settled.length>2;
-  const closing=settled.some(id=>!plan.open.includes(id));
-  const remaining=closing?settled.length:0;
+  const closing=!drag&&ids.some(id=>!plan.open.includes(id)&&progress[id].get()>0);
   useLayoutEffect(()=>{
     if(mobile)return;
+    if(closing&&!reduced){
+      // Stay on the active hinge until the page starts turning. Follow
+      // the retreating branch only if the destination is outside the view.
+      const level=scale.get();
+      const distance=(id:Id)=>Math.hypot(x.get()+panels[id].x*level,y.get()+panels[id].y*level);
+      const nearest=visible().sort((a,b)=>distance(a)-distance(b))[0];
+      const dest=panels[plan.focus];
+      const inView=Math.abs(x.get()+dest.x*level)<innerWidth/2 &&
+        Math.abs(y.get()+dest.y*level)<innerHeight/2;
+      if(plan.open.includes(nearest)||inView)return;
+      // Reuse the hinge clock so there is no second animation to interrupt.
+      const off=panels[nearest].path.map(id=>{
+        const parent=panels[id].parent;
+        if(!parent||plan.open.includes(id))return ()=>{};
+        const start=Math.min(.72,progress[id].get());
+        if(!start)return ()=>{};
+        let origin:Point|undefined;
+        return progress[id].on('change',value=>{
+          if(value>=start)return;
+          origin??={x:x.get(),y:y.get()};
+          const t=1-value/start;
+          const mix=t*t*(3-2*t);
+          x.set(origin.x-(panels[parent].x*level+origin.x)*mix);
+          y.set(origin.y-(panels[parent].y*level+origin.y)*mix);
+        });
+      });
+      return ()=>off.forEach(stop=>stop());
+    }
     function frame(instant:boolean){
-      base.current=Math.min((innerHeight-180)/height,innerWidth/800,1.18);
-      // Keep a manually composed view when the new sheet already fits.
-      const panel=panels[focus];
-      const previous=manual.current;
-      if(previous && !previous.overview && !plan.overview && !previous.open.includes(focus)
-        && Math.abs(x.get()+panel.x*scale.get())+panel.width*scale.get()/2<innerWidth/2-40
-        && Math.abs(y.get()+panel.y*scale.get())+panel.height*scale.get()/2<innerHeight/2-70){
-        manual.current=plan;
-      }
-      if(manual.current===plan){
-        move(x.get(),y.get(),scale.get());
-        return;
-      }
-      manual.current=null;
-      let z=Math.min(base.current,(innerWidth-190)/panels[focus].width,(innerHeight-158)/panels[focus].height);
+      base.set(Math.min((innerHeight-180)/height,innerWidth/830,1.18));
+      let z=Math.min(base.get(),(innerWidth-190)/panels[focus].width,(innerHeight-158)/panels[focus].height);
       let {x:cx,y:cy}=panels[focus];
-      if(plan.overview||returning){
+      if(plan.overview){
         const {left,top,right,bottom,fit}=bounds(visible());
         cx=(left+right)/2;cy=(top+bottom)/2;
         z=fit;
-      }else if(focus!=='cover'){
-        const parent=panels[focus].parent!;
-        const sibling=panels[parent];
-        // Keep the seam in view for horizontal spreads on roomy screens.
-        if(sibling.y===cy&&innerWidth>(panels[focus].width+sibling.width)*z+220)cx=(cx+sibling.x)/2;
+      }else if(plan.preserveZoom&&!instant){
+        z=targetScale.current;
       }
-      move(-cx*z,-cy*z,z,instant?0:plan.overview?.85:.68);
-      setPercent(Math.round(100*scale.get()/base.current));
+      move(-cx*z,-cy*z,z,instant?0:plan.overview?.62:.5,true);
     }
     const resize=()=>frame(true);
     frame(!ready);window.addEventListener('resize',resize);
     return ()=>{flight.current?.stop();window.removeEventListener('resize',resize)};
-  },[plan,mobile,ready,reduced,focus,returning,remaining]);
-
-  useLayoutEffect(()=>{
-    if(mobile)return;
-    const off=ids.map(id=>progress[id].on('change',v=>{
-      if(v!==0&&v!==1)return;
-      const pos=constrain(x.get(),y.get(),scale.get(),visible());
-      x.set(pos.x);y.set(pos.y);scale.set(pos.z);
-    }));
-    return ()=>off.forEach(fn=>fn());
-  },[mobile,plan,settled,drag]);
+  },[plan,mobile,ready,reduced,focus,closing]);
 
   useLayoutEffect(()=>{
     const el=desk.current;if(!el||mobile)return;
@@ -152,6 +153,8 @@ export function useViewport({plan,mobile,reduced,ready,settled,progress,drag}:Pu
     onPointerDown(e:React.PointerEvent<HTMLElement>){
       moved.current=false;
       if(mobile||e.button!==0||(e.target as HTMLElement).closest('button:not(.target),a'))return;
+      // Leave native selection alone. Empty paper and the desk still pan.
+      if(e.pointerType==='mouse'&&(e.target as HTMLElement).closest('p,h1,h2,h3,h4,dt,dd,small,strong,time,.selectable'))return;
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
       pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
     },
