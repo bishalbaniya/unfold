@@ -1,9 +1,10 @@
 .edition{display:none}
-@page{size:A4 portrait;margin:16mm}
+@page{size:A4 portrait;margin:0}
 @media print{
   body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .publication{display:none}
-  .edition{display:block;font:10.5pt/1.45 'Inter Variable',sans-serif;letter-spacing:-.015em}
+  .edition{display:block;font:10.5pt/1.45 'Geist Variable',sans-serif;letter-spacing:-.015em}
+  .edition section{padding:16mm;display:flow-root}
   .edition section+section{break-before:page}
   .edition header{display:flex;justify-content:space-between;align-items:center;border-bottom:1pt solid;padding-bottom:3mm;margin-bottom:7mm;font:9pt var(--mono);text-transform:uppercase}
   .edition header b{font:700 16pt var(--display);letter-spacing:-.055em}
@@ -20,14 +21,7 @@
   .edition .job p,.print-project p{margin-top:1.5mm;font-size:10pt}
   .edition dl>div{display:grid;grid-template-columns:32mm 1fr;margin:1mm 0}
   .edition dt{font-weight:bold}
-  .print-project{border-top:.5pt solid #888;padding-top:5mm}
-  .edition .plate{width:100%}
-  .print-notes{display:grid;grid-template-columns:1fr 1fr;gap:6mm 9mm;font-size:9.5pt}
-  .print-notes>div,.print-diagram{break-inside:avoid}
-  .print-diagram{display:grid;grid-template-columns:52mm 1fr;gap:5mm;border-top:.5pt solid #888;margin-top:5mm;padding-top:4mm}
-  .print-diagram figcaption{font-size:9pt;margin-top:1mm}
-  .print-diagram small{overflow-wrap:anywhere}
-  .edition .addresses{margin-top:3mm;padding:2mm 0}
-  .edition .addresses svg{display:none}
-  .edition a:not([href^='mailto']):after{content:attr(href);font-weight:400}
+  .edition .socials a{overflow-wrap:anywhere;font-size:9pt}
+  .edition .socials a:after{display:block}
+  .edition .socials a:not([href^="mailto"]):after{content:attr(href);font-weight:400}
 }

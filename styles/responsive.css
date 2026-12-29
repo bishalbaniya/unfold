@@ -14,13 +14,15 @@
   .cover .title{font-size:5.5cqw;margin-top:3cqw}
   .cover .specialty{font-size:3.75cqw;margin-top:.6cqw}
   .cover .crane{inset:76cqw 7cqw 11cqw}
-  .cover .footline{bottom:3cqw;left:7.2cqw;right:7.2cqw;height:11cqw;font-size:3cqw}
-  .cover .footline button{font-size:3.2cqw;min-height:44px}
-  .cover .dog-ear{width:9cqw;height:9cqw}
   .crease:before{left:5cqw}.crease:after{right:5cqw}
   .edges:not(:empty){position:relative;display:flex;justify-content:space-around;padding:1px 0;background:var(--paper);border-top:1px dashed var(--fold);box-shadow:0 4px 6px #271b0a14}
   .edges .edge,.leaf:not(.anchor) .edge{position:relative;inset:auto;flex:1;min-width:0;height:54px;transform:none;flex-direction:column;gap:4px;font-size:clamp(10px,2.72vw,13px)}
   .edge svg{width:16px;height:16px;rotate:90deg}
+  .edge[aria-expanded=false]::after{
+    content:"";position:absolute;inset:auto 4px -3px;height:3px;
+    background:linear-gradient(#c8c1b5,#eeeae0 1px,#d6d1c7);
+    box-shadow:0 1px 2px #36281818;pointer-events:none;
+  }
   .edge[aria-expanded=true] svg{rotate:0deg}
   .page{padding:24px 6cqw 4px}
   .page .copy{margin-bottom:40px}
@@ -28,9 +30,6 @@
   .experience h2{font-size:12.5cqw}
   .page.about h2,.page.project h2,.page.detail h2{font-size:10.3cqw;min-height:auto}
   .page .mast{font-size:clamp(10px,3cqw,13px)}
-  .page .footline{position:relative;inset:auto;gap:12px;min-height:66px;font-size:clamp(10px,2.7cqw,13px)}
-  .page .footline .turn{gap:4px}
-  .turn svg{flex-shrink:0;width:16px}
   .works .plate{width:23cqw;height:16cqw}
   .works a{gap:3cqw;min-height:110px}
   .works h3{font-size:5.5cqw}
@@ -48,7 +47,7 @@
   .chrome .topbar .commands{gap:10px}
   .chrome .sound{min-width:26px;justify-content:center}
   .chrome .commands .sound svg{display:block}
-  .edge{white-space:normal;overflow-wrap:anywhere}
+  .edge-label{max-width:100%;padding-inline:2px;overflow:hidden;text-overflow:ellipsis}
   .chrome button{gap:6px;min-height:44px}
   .chrome button svg{width:17px}
   .chrome .mobile-contact{display:flex}

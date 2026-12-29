@@ -1,94 +1,107 @@
-import {href,panels,type Id} from '@/data/geometry';
-import {experience,profile,skills} from '@/data/profile';
-import {projects} from '@/data/projects';
+'use client';
+import {Database,Devices,TerminalWindow,MapPin,FileText,Key,Receipt,ArrowDown,ArrowUp,ArrowUpRight,ArrowLeft,ArrowRight} from '@phosphor-icons/react';
+import {panels,type Id} from '@/data/geometry';
+import {experience,profile,disciplines,contributions,contributionGroups} from '@/data/profile';
+import {projectLists,projects,repoUrl} from '@/data/projects';
 import {ProjectArt} from './ProjectArt';
 import {Icon} from './Marks';
 import type {Publication} from './usePublication';
 
-export const notes={
-  story:['The computer lab', 'In Hetauda, I taught computer classes and helped students practise in the lab. Hearing someone describe where they got stuck changed how I ask questions about software.'],
-  philosophy:['Follow a gesture', 'Put two fingers on a phone and slide them up. To understand a scroll in Barepad, follow those contacts from the Android screen to the Linux input device.'],
-  teaching:['One lesson, many ways',experience[0].text],
-  development:['From task to proposal',experience[1].text],
-  lessons:['Listen first', 'Ask for a walk-through.'],
-  experiments:['Caching posts', 'I built a FastAPI endpoint that caches posts in Redis for one minute. A second request can reuse the result without making another call to the source.'],
-  exploring:['Bill Split','A JavaScript calculator for splitting a bill and tip.'],
-  ambitions:['A gesture viewer','I’d like to show the path of each finger beside the events Linux receives. It would make a missed gesture easier to explain and give students a way to see input processing in action.'],
-} as const;
-
-export const references={
-  languages:['Two sides',skills[0][1],'I use JavaScript for the film portfolio, Python for API experiments, Kotlin for Android and Rust for Linux.'],
-  backend:['API clients',skills[1][1],'My FastAPI example shares one HTTP client across requests. The handler waits for Redis before deciding whether it needs to fetch posts.'],
-  database:['Cached data',skills[2][1],'My Redis example stores a list of posts as JSON under one key. The key expires after a minute, so the next read refreshes it.'],
-  tools:['Build tools',skills[4][1],'Gradle builds the Android app. Cargo builds the Linux binaries, and a systemd user service runs the daemon.'],
-} as const;
-
-export const diagrams={
-  architecture:['Local connection',['Android','TLS 1.3','Linux'],'Barepad sends touch data from a paired phone straight to the Linux computer over the local network.'],
-  contacts:['Touch input',['Fingers','uinput','Desktop'],'The Rust service passes contact positions to a virtual touchpad. Linux handles the gesture.'],
-  showcase:['Publishing a film',['Editor','API','Portfolio'],'WordPress stores the project and its display order. React uses that order to lay out the film grid.'],
-  handoff:['A sample handoff',['Case','Reviewer','Reporter'],'Example: the reviewer needs the case history. The person who filed it needs a clear update and a next step.'],
-} as const;
-
-export function Diagram({id}:{id:keyof typeof diagrams}){
-  const [,labels,caption]=diagrams[id];
-  const split=id==='handoff';
-  return <figure className="blueprint">
-    <svg viewBox="0 0 560 112" aria-hidden="true">
-      <path d={split?'M72 56H202V25H385M202 56V87H385':'M72 56H488'} fill="none" stroke="currentColor" strokeWidth="2"/>
-      {labels.map((label,i)=><g key={label} transform={`translate(${split&&i?400:72+208*i} ${split&&i?i===1?25:87:56})`}>
-        <rect x="-70" y="-22" width="140" height="44" fill={i===1?'#ad2b18':'#20201e'}/>
-        <text fill="#fff" textAnchor="middle" y="6">{label}</text>
-      </g>)}
-    </svg><figcaption>{caption}</figcaption>
-  </figure>;
-}
-
 export function Contacts(){
-  const links=[['Email',profile.email?`mailto:${profile.email}`:''],['GitHub / @bishalbaniya',profile.github],['LinkedIn',profile.linkedin],['Résumé',profile.resume]].filter(([,url])=>url);
-  return <div className="addresses">{links.length?links.map(([label,url])=><a key={label} href={url} download={label==='Résumé'}>{label==='Email'?profile.email:label}<Icon name="arrow"/></a>):<p>Contact details not yet published.</p>}</div>;
+  const links=[
+    ['GitHub',profile.github],['Instagram',profile.instagram],
+    ['LinkedIn',profile.linkedin],['X',profile.x],
+  ];
+  return <div className="socials">
+    {profile.email&&<a className="email" href={'mailto:'+profile.email}>{profile.email}</a>}
+    {links.map(([label,url])=>url
+      ? <a key={label} href={url} target="_blank" rel="noreferrer">{label} ↗</a>
+      : <span key={label} title="Profile coming soon">{label}<span className="sr-only"> coming soon</span></span>)}
+  </div>;
 }
 
-export function Section({id,book}:{id:Id;book:Publication}){
-  const {name,number,parent,format}=panels[id];
-  const link=(to:Id,text:string)=><a className="turn" href={href(to)} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();book.go(to)}}}>{text}<Icon name="arrow"/></a>;
-  const project=projects.find(p=>p.id===id||p.detail===id);
-  const heading=(text:string)=><h2>{text}<span>.</span></h2>;
-  let body:React.ReactNode, next:React.ReactNode;
-  if(Object.hasOwn(notes,id)){
-    const [title,text]=notes[id as keyof typeof notes];
-    body=<>{heading(title)}<p>{text}</p></>;
-    if(id==='experiments'||id==='exploring'){
-      const repo=id==='experiments'?'Redis':'Bill-Split';
-      next=<a className="turn" href={profile.github+'/'+repo}>Source<Icon name="arrow"/></a>;
-    }
-  }else if(Object.hasOwn(references,id)){
-    const [title,tools,text]=references[id as keyof typeof references];
-    body=<>{heading(title)}<ul>{tools.split(', ').map(tool=><li key={tool}>{tool}</li>)}</ul><p>{text}</p></>;
-  }else if(Object.hasOwn(diagrams,id)){
-    const key=id as keyof typeof diagrams;
-    body=<>{heading(diagrams[key][0])}<Diagram id={key}/></>;
-  }else if(project){
-    const p=project;
-    if(id===p.id){
-      body=<>{heading(p.title)}<ProjectArt project={p}/><small>{p.category}</small><p>{p.summary}</p><small>{p.label}</small><p className="tech">{p.stack}</p>{p.id==='barepad'&&<a className="inline-flex items-center gap-2 underline" href={profile.github+'/barepad'}>Android source<Icon name="arrow"/></a>}</>;
-      next=link(p.detail,p.id==='grievances'?'Case review':'How it works');
-    }else{
-      body=<>{heading(name)}<small>Problem</small><p>{p.problem}</p><small>{p.id==='grievances'?'My role':'Implementation'}</small><p>{p.solution}</p>
-        <div className="flow">{p.flow.map(step=><span key={step}>{step}</span>)}</div>
-        <code>{p.example}</code><p>{p.model}</p><small>Detail</small><p>{p.decision}</p></>;
-      next=p.url?<a className="turn" href={p.url}>Linux source<Icon name="arrow"/></a>:link('work','Selected work');
-    }
-  }else switch(id){
-    case 'about':body=<><h2>{profile.intro}</h2>{profile.letter.map(line=><p key={line}>{line}</p>)}<blockquote>“What does the person on the other side need to see?”</blockquote></>;next=link('experience','Experience');break;
-    case 'experience':body=<>{heading('Experience')}<ol>{experience.map(job=><li key={job.place}><small>{job.context}</small><h3>{job.place}</h3><strong>{job.role}</strong></li>)}</ol></>;next=link('skills','Technical index');break;
-    case 'skills':body=<>{heading('Technical index')}<dl>{skills.map(([title,tools],i)=><div key={title}><dt><small>0{i+1}</small>{title}</dt><dd>{tools}</dd></div>)}</dl></>;next=link('work','Selected work');break;
-    case 'work':body=<>{heading('Selected work')}<div className="works">{projects.map(p=><a key={p.id} href={href(p.id)} onClick={e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();book.go(p.id)}}><ProjectArt project={p}/><div><small>{p.category}</small><h3>{p.title}</h3></div><Icon name="arrow" size={23}/></a>)}</div></>;next=link(projects[0].id,'First project');break;
-    case 'contact':body=<>{heading('Let’s talk')}<p>{profile.invitation}</p><Contacts/><div className="signature">Bishal Baniya</div></>;next=<button className="turn" onClick={()=>window.print()}>Print portfolio <Icon name="unfold"/></button>;break;
-  }
-  return <div className={`page ${id} format-${format} ${project?project.id===id?'project':'detail':''}`}>
-    <div className="mast flex items-center justify-between"><span>{number} / {name}</span><button aria-label={`Fold ${name}`} onClick={()=>book.fold(id)}><Icon name="close"/></button></div>
-    <div className="copy">{body}</div>
-    {format!=='triangle'&&<div className="footline flex items-center justify-between">{parent&&link(parent,panels[parent].name)}{next}</div>}
+export function Section({id,book}:{id:Exclude<Id,'cover'>;book:Publication}){
+  const {name}=panels[id];
+  const index=projectLists.findIndex(list=>list.id===id);
+  const list=projectLists[index];
+  const more=list && projectLists[index+1];
+  const project=projects.find(p=>p.id===id);
+  const discipline=disciplines.find(d=>d.id===id);
+  const contribution=contributions.find(c=>c.id===id);
+  const showMastLabel=!project&&!contribution;
+  const example=projects.find(p=>p.id===discipline?.project);
+  const headings:Record<string,string>={about:'About me',experience:'Experience',skills:'Skills',contributions:'Contributions',contact:'Contact'};
+  const title=project?.title??(list?'Projects':headings[id]??name);
+  return <div style={{zoom:book.mobile?undefined:panels[id].scale}} className={`page ${project?"project":discipline?"discipline":contribution?"contribution":id}`}>
+    <div className={`mast flex items-center ${showMastLabel?'justify-between':'justify-end mast-blank'}`}>
+      {showMastLabel&&(discipline?'Skills':name)}
+      <button aria-label={'Fold '+name} onClick={()=>book.fold(id)}><Icon name="close"/></button>
+    </div>
+    <div className="copy">
+      <h2>{title}<span>.</span></h2>
+      {id==='about'&&<>
+        <p className="intro">I’m Bishal, a software developer with a focus on backend engineering.</p>
+        <p>I like working on the rules behind everyday actions. When can a buyer leave a review? What happens if two people book the same time slot? Those questions shape the APIs I build.</p>
+        <p>I also build tools for problems closer to home. Barepad started with a spare Android phone and a Linux desktop that needed a touchpad.</p>
+        <button className="inline-link" onClick={()=>book.browse('contributions')}>Contributions <ArrowUp/></button>
+      </>}
+      {id==='experience'&&experience.map(job=><div className="job-row" key={job.place}>
+        <small>{job.context}</small><h3>{job.role}</h3><strong>{job.place}</strong><p>{job.text}</p>
+      </div>)}
+      {id==='skills'&&disciplines.map((d,i)=>{
+        const Symbol=[Database,Devices,TerminalWindow,MapPin,FileText,Key,Receipt,ArrowUp][i];
+        return <button key={d.id} className="skill-row grid w-full grid-cols-[auto_1fr_auto] items-center gap-5 text-left" onClick={()=>book.browse(d.id)}>
+          <Symbol size={36} weight="duotone"/><span>{d.title}<small>{d.subtitle}</small></span><ArrowUpRight size={22}/>
+        </button>;
+      })}
+      {discipline&&<>
+        <dl>{discipline.rows.map(([area,tools])=><div key={area}><dt>{area}</dt><dd>{tools}</dd></div>)}</dl>
+        {example&&<div className="example">
+          <button className="flex w-full items-center justify-between" onClick={()=>book.browse(example.id)}>
+            <small>{example.title}</small><ArrowUpRight size={18}/>
+          </button>
+          <h3>{discipline.question}</h3><p>{discipline.text}</p>
+        </div>}
+      </>}
+      {id==='contributions'&&contributionGroups.map(group=><div className="group-list" key={group}>
+        <small>{group==='Work'?'Work':'Personal collaborations'}</small>
+        {contributions.filter(item=>item.group===group).map(item=><button className="contrib-row flex w-full items-center gap-4 text-left" key={item.id} onClick={()=>book.browse(item.id)}>
+          {group==='Personal'&&<ArrowLeft/>}
+          <span className="grow">{item.title}<small>{item.area}</small></span>
+          {group==='Work'&&<ArrowRight/>}
+        </button>)}
+      </div>)}
+      {contribution&&<>
+        <small>{contribution.area}</small>
+        <p className="lead-copy">{contribution.text}</p>
+        {contribution.paragraphs?.map(paragraph=><p key={paragraph}>{paragraph}</p>)}
+        {contribution.details&&<div className="case-notes">
+          {contribution.details.map(([label,detail],i)=>{
+            const Glyph=id==='finance'?(i?Key:Receipt):(i?FileText:MapPin);
+            return <div key={label}>
+              {(id==='finance'||id==='grievances')&&<Glyph size={26} weight="duotone" aria-hidden/>}
+              <h3>{label}</h3><p>{detail}</p>
+            </div>;
+          })}
+        </div>}
+        {contribution.url&&<a className="inline-link" href={contribution.url} target="_blank" rel="noreferrer">{contribution.label}<ArrowUpRight/></a>}
+      </>}
+      {list?.items.map(p=><button className="project-row" key={p.id} onClick={()=>book.browse(p.id)}>
+        <ProjectArt project={p}/><span>{p.title}<small>{p.stack}</small></span>{panels[p.id].direction==='down'?<ArrowDown/>:<Icon name="arrow"/>}
+      </button>)}
+      {more&&<button className="archive-link" onClick={()=>book.browse(more.id)}>View more <Icon name="arrow"/></button>}
+      {project&&<>
+        <ProjectArt project={project}/><small>{project.stack}</small>
+        <p>{project.summary}</p><p>{project.solution}</p>
+        <div className="repos flex flex-wrap gap-x-4 gap-y-2">{project.repos.map(([label,repo])=>
+          <a className="inline-link" key={repo} href={repoUrl(repo)} target="_blank" rel="noreferrer">{label}<ArrowUpRight/></a>)}</div>
+      </>}
+      {id==='contact'&&<>
+        <img className="portrait" src="/bishal.webp" srcSet="/bishal-small.webp 480w, /bishal.webp 1050w" sizes="(max-width: 500px) 88vw, 428px" decoding="async" alt="Bishal Baniya" width="1050" height="700"/>
+        <h3>{profile.name}</h3>
+        <p>For project enquiries and collaboration</p>
+        <Contacts/>
+      </>}
+    </div>
   </div>;
 }
