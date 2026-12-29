@@ -1,5 +1,5 @@
 import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/geist';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@/styles/paper.css';
 import '@/styles/sections.css';
