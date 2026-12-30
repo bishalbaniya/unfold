@@ -2,7 +2,7 @@ export const profile = {
   name:'Bishal Baniya',title:'Software Developer',
   description:'Bishal Baniya is a software developer working across web, mobile and Linux. His projects include Baresto, a restaurant management platform, and Barepad, a wireless touchpad for Linux.',
   email:'bishal075baniya@gmail.com',github:'https://github.com/bishalbaniya',
-  instagram:'https://www.instagram.com/bishalbaniya03/',linkedin:'',x:'https://x.com/bishal_baniya_',
+  instagram:'https://www.instagram.com/bishalbaniya03/',linkedin:'https://www.linkedin.com/in/bishalbaniya07/',x:'https://x.com/bishal_baniya_',
 };
 
 export const experience=[
