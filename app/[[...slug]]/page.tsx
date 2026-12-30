@@ -1,10 +1,10 @@
 import {notFound} from 'next/navigation';
-import {href,ids,pageAtPath,panels} from '@/data/geometry';
+import {ids,pageAtPath,panels} from '@/data/geometry';
 import {profile} from '@/data/profile';
 import Publication from '@/components/Publication';
 
 type Props={params:Promise<{slug?:string[]}>};
-export function generateStaticParams(){return ids.map(id=>({slug:href(id).slice(1).split('/')}))}
+export function generateStaticParams(){return ids.map(id=>({slug:id==='cover'?[]:[id]}))}
 export const dynamicParams=false;
 async function pageId({params}:Props){
   const {slug}=await params;

@@ -48,6 +48,6 @@ It checks all 21 sheets, seams and content bounds, individual folds and the proj
 
 - `data/profile.ts`: profile, experience and technical index. Set linkedin to a full profile URL when available. Empty social profiles appear as inactive placeholders on screen.
 - `data/projects.ts`: Append entries with a unique id, title, stack, summary, solution and repos. Each repo pairs a label with a repository name under bishalbaniya. The first three entries appear on Work. View more opens the next three records beneath the first featured project, keeping a full page of open space beside Contact. Each project gets a dedicated case study at its own URL. Use lowercase, non-numeric URL slugs.
-- `data/geometry.ts`: parents, directions, positions, section numbers and paths. Place a parent before its children. Public routes live under `/portfolio`. Project detail pages use `/portfolio/projects/<id>`.
+- `data/geometry.ts`: parents, directions, positions, section numbers and paths. Place a parent before its children. The cover lives at `/` and each sheet at `/<id>`. The hierarchy in the sheet header is independent of its URL.
 - `components/usePublication.ts` coordinates hinge progress. `PaperPanel.tsx` owns visibility and focusability; `Fold.tsx` paints the moving paper. `useViewport.ts` controls the camera.
 - `components/Edition.tsx` and `styles/print.css` define the printable edition.

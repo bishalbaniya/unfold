@@ -269,7 +269,7 @@ try{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(origin+'/unfold');
   await idle('unfold');
-  assert.equal(new URL(page.url()).pathname,href('unfold'));
+  assert.equal(new URL(page.url()).pathname,'/unfold');
   await button('Unfold All').tap();
   await waitForAllSheets();
   await checkSheets(true);

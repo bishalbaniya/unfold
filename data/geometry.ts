@@ -77,13 +77,7 @@ export function neighbor(id:Id,dir:Direction){
 }
 
 export function href(id:Id){
-  if(id==='cover')return '/portfolio';
-  if(id==='work')return '/portfolio/projects';
-  const path=panels[id].path;
-  if(path.includes('work'))return `/portfolio/projects/${id}`;
-  if(path.includes('contributions')&&id!=='contributions')return `/portfolio/contributions/${id}`;
-  if(path.includes('skills')&&id!=='skills')return `/portfolio/skills/${id}`;
-  return `/portfolio/${id}`;
+  return id==='cover'?'/':'/'+id;
 }
 
 export function pageAtPath(pathname:string){
