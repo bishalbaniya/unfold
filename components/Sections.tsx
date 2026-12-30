@@ -28,13 +28,14 @@ export function Section({id,book}:{id:Exclude<Id,'cover'>;book:Publication}){
   const project=projects.find(p=>p.id===id);
   const discipline=disciplines.find(d=>d.id===id);
   const contribution=contributions.find(c=>c.id===id);
-  const showMastLabel=!project&&!contribution;
+  const section=project||index>0?'Projects':contribution?'Contributions':discipline?'Skills':
+    id==='experience'?'About':'Portfolio';
   const example=projects.find(p=>p.id===discipline?.project);
   const headings:Record<string,string>={about:'About me',experience:'Experience',skills:'Skills',contributions:'Contributions',contact:'Contact'};
   const title=project?.title??(list?'Projects':headings[id]??name);
   return <div style={{zoom:book.mobile?undefined:panels[id].scale}} className={`page ${project?"project":discipline?"discipline":contribution?"contribution":id}`}>
-    <div className={`mast flex items-center ${showMastLabel?'justify-between':'justify-end mast-blank'}`}>
-      {showMastLabel&&(discipline?'Skills':name)}
+    <div className="mast flex items-center justify-between">
+      <span>{section} / {name}</span>
       <button aria-label={'Fold '+name} onClick={()=>book.fold(id)}><Icon name="close"/></button>
     </div>
     <div className="copy">

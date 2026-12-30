@@ -18,6 +18,9 @@ const folded=()=>page.waitForFunction(()=>document.querySelectorAll('.sheet:not(
 const waitForAllSheets=()=>page.waitForFunction(count=>document.querySelectorAll('.sheet.flat').length===count,ids.length);
 
 async function checkSheets(vertical=false){
+  for(const [id,label] of Object.entries({work:'Portfolio / Projects',barepad:'Projects / Barepad',marketplace:'Contributions / E-commerce',backend:'Skills / Backend'})){
+    assert.equal(await select(`#${id} .mast>span`).textContent(),label);
+  }
   const sheets=await select('.leaf').evaluateAll((nodes,vertical)=>nodes.map(n=>{
     const {x,y,width,height}=n.getBoundingClientRect();
     const copy=n.querySelector('.copy');
